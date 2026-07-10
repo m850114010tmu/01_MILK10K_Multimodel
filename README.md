@@ -72,7 +72,7 @@ Train : Val : Test  =  80% : 10% : 10%
  
 The split is produced by `data_setup.py` and written to `preprocessed_data/{train,val,test}_data.csv`. In the reported runs each of the val and test folds contains **524 lesions** (1,048 combined).
  
-> **Note:** The raw dataset is **not** included in this repository (licensing + size). Download it from the ISIC/MILK10K challenge and point `BASE_DIR` in `config.py` to your local copy.
+> **Note:** The raw dataset is **not** included in this repository (licensing + size).
  
 ---
  
@@ -156,8 +156,6 @@ The split is produced by `data_setup.py` and written to `preprocessed_data/{trai
  
 ```bash
 # 1. Clone
-git clone https://github.com/<your-username>/<your-repo>.git
-cd <your-repo>
  
 # 2. (Recommended) create a virtual environment
 python -m venv .venv
@@ -193,7 +191,7 @@ seaborn
 ## How to Run (end‑to‑end)
  
 ```bash
-# 0. Point BASE_DIR in config.py to your local dataset folder first.
+# 0. Point BASE_DIR in config.py to local dataset folder first.
  
 # 1. Build the stratified train/val/test split
 python data_setup.py
@@ -275,7 +273,7 @@ All metrics below are **macro‑averaged across the 11 classes** on internal hel
 | Avg. Recall (Sensitivity) | 0.610 | 0.546 | −0.064 |
 | Macro F1‑Score    | 0.524 | 0.500 | −0.024 |
  
-> **Interpretation:** The XGBoost stacker **raises balanced/overall accuracy** (it disambiguates dominant classes better) but **trades a little Macro‑F1/recall** on the rarest classes. Depending on whether you optimize for the challenge's Macro‑F1 or for overall accuracy, either the base or the ensemble may be preferable.
+> **Interpretation:** The XGBoost stacker **raises balanced/overall accuracy** (it disambiguates dominant classes better) but **trades a little Macro‑F1/recall** on the rarest classes. Depending on whether we optimize for the challenge's Macro‑F1 or for overall accuracy, either the base or the ensemble may be preferable.
  
 ### Challenge leaderboard (official test set)
  
