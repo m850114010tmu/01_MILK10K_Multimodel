@@ -1,4 +1,4 @@
-# MILK10K Challenge — Multimodal Skin Lesion Classification
+# MILK10K Challenge Multimodal Skin Lesion Classification
 
 A deep learning pipeline for the **ISIC MILK10K Challenge**: multi-class classification of skin lesions using a **Dual-Transformer** architecture that fuses clinical images, dermoscopic images, and tabular metadata. An optional **XGBoost stacking ensemble** is provided on top of the base model.
 
