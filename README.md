@@ -234,8 +234,6 @@ Everything generated during training/evaluation lands in `outputs/`:
 | `test_predictions_ensemble.csv` / `test_probabilities_ensemble.csv` | `ensemble_evaluate.py` | Ensemble outputs |
 | `submission.csv` | `testdata_to_leaderboard.py` | Leaderboard submission |
  
-The notebooks additionally render **confusion matrices, ROC curves, Precision‑Recall curves, and training curves** — you can save these as PNGs (e.g. `outputs/figures/`) and reference them in this README.
- 
 ---
  
 ## Results
