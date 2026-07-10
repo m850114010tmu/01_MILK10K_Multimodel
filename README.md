@@ -1,4 +1,4 @@
-# MILK10K Challenge — Skin Lesion Multi‑Classification (ISIC)
+# MILK10K Challenge for Skin Lesion Multi‑Classification (ISIC)
  
 A deep‑learning pipeline for **multi‑label classification of skin lesions** into 11 diagnostic categories, built for the **MILK10K / ISIC Challenge**. The core model is a **Dual‑Transformer** that fuses a *clinical close‑up* image, a *dermoscopic* image, and *tabular metadata* (patient info + MONET concept scores), followed by an optional **XGBoost stacking ensemble** and **test‑time augmentation (TTA)**.
  
