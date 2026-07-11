@@ -57,10 +57,10 @@ For each lesion identifier, produce 11 independent probability estimates, one pe
  
 The data follows the ISIC / MILK10K format:
  
-- **Images** — paired *dermoscopic* and *clinical close‑up* photos per lesion, organized by `lesion_id`.
-- **Ground truth** (`data_Training_GroundTruth.csv`) — the 11‑way multi‑hot label per lesion.
-- **Metadata** (`data_Training_Metadata.csv`) — image type, age (5‑year bins), sex, skin‑tone class (0 = very dark → 5 = very light), anatomical site.
-- **Supplement** (`data_Training_Supplement.csv`) — **MONET** concept‑term probability scores *(Kim et al., 2024)* for 7 dermatological concept groups:
+- **Images** paired *dermoscopic* and *clinical close‑up* photos per lesion, organized by `lesion_id`.
+- **Ground truth** (`data_Training_GroundTruth.csv`) the 11‑way multi‑hot label per lesion.
+- **Metadata** (`data_Training_Metadata.csv`) image type, age (5‑year bins), sex, skin‑tone class (0 = very dark → 5 = very light), anatomical site.
+- **Supplement** (`data_Training_Supplement.csv`) **MONET** concept‑term probability scores *(Kim et al., 2024)* for 7 dermatological concept groups:
   - Ulceration / crust · Hair · Vasculature / vessels · Erythema · Pigmentation · Gel / water drop / dermoscopy liquid · Skin markings / pen ink
 **Tabular feature vector (dim = 16):** `age` + `sex` + 7 clinical MONET scores + 7 dermoscopic MONET scores.
  
@@ -103,16 +103,16 @@ The split is produced by `data_setup.py` and written to `preprocessed_data/{trai
  
 ### What each script does
  
-- **`config.py`** — Single source of truth for paths and hyper‑parameters. Set `BASE_DIR` here. Key settings: `IMAGE_SIZE = 256`, `BATCH_SIZE = 4`, `GRAD_ACCUM_STEPS = 8` (effective batch = 32), `EPOCHS = 50`, `LEARNING_RATE = 1.5e-4`, `WEIGHT_DECAY = 1e-2`, `PATIENCE = 12`, plus MixUp/dropout probabilities and the 11 class names.
-- **`data_setup.py`** — Reads the three CSVs, splits rows into `clinical: close-up` vs `dermoscopic`, prefixes the MONET columns per modality, resolves the on‑disk image path for each lesion, drops lesions missing either image, and performs a **stratified** 80/10/10 split on the dominant class.
-- **`dataset.py`** — `MILK10kDataset` loads both images, applies **Albumentations** augmentation (flips, `RandomRotate90`, affine ±45°/scale/translate, color jitter, coarse dropout, ImageNet normalization), encodes `sex`/`age`, assembles the 16‑D tabular vector, applies **concept dropout** and **label smoothing** in training. `get_balanced_loader` builds a `WeightedRandomSampler` using **square‑root inverse class frequencies** to counter imbalance.
-- **`model.py`** — `DualTransformer`: **ConvNeXt‑Small** encodes the clinical image, **SwinV2‑Small (window16, 256px)** encodes the dermoscopic image, a small **MLP** processes the tabular vector; features are concatenated and passed to a classifier head (→ 11 logits). Uses **gradient checkpointing**, `drop_path_rate = 0.3`, and optional **modality dropout** (randomly zeroes one image branch during training).
-- **`train.py`** — Training loop with **AMP mixed precision**, **gradient accumulation**, discriminative learning rates (backbones at 0.1× the head LR), `CosineAnnealingWarmRestarts` scheduling, gradient clipping, and early stopping. Loss is a custom **`F1WeightedLoss`** = weighted BCE + soft‑F1. After each epoch it **searches per‑class decision thresholds** that maximize F1 and saves `best_model.pth`, `optimal_thresholds.json`, and `training_history.csv`.
-- **`evaluate.py` / `evaluate_val.py`** — Load the best checkpoint, run **3‑way TTA** (identity + horizontal/vertical flip), average probabilities, apply the tuned thresholds with an **argmax fallback** so no lesion is left with zero positives, and export ground truth, predictions, and calibrated probabilities to `outputs/`.
-- **`ensemble_train.py`** — Hooks the classifier's hidden layer to **extract features**, concatenates them with the tabular vector and base probabilities, trains a **multi‑output XGBoost** classifier, then uses **Nelder‑Mead** optimization to find the best base/XGBoost blend weights and per‑class thresholds. Saves `xgboost_model.pkl` and `ensemble_config.json`.
-- **`ensemble_evaluate.py`** — Runs the full **base + XGBoost** ensemble with **4‑way TTA** (adds a 90° rotation) and exports ensemble predictions/probabilities.
-- **`testdata_to_leaderboard.py`** — Prepares the **official challenge test set**, runs the model, and writes a `submission.csv` with per‑class probabilities for leaderboard upload.
-- **Notebooks** — Post‑hoc analysis: per‑class AUC / AP / accuracy / sensitivity / specificity / Dice / PPV / NPV, **confusion matrices**, **ROC** and **Precision‑Recall** curves, training curves, and base‑vs‑ensemble comparison plots.
+- **`config.py`** Single source of truth for paths and hyper‑parameters. Set `BASE_DIR` here. Key settings: `IMAGE_SIZE = 256`, `BATCH_SIZE = 4`, `GRAD_ACCUM_STEPS = 8` (effective batch = 32), `EPOCHS = 50`, `LEARNING_RATE = 1.5e-4`, `WEIGHT_DECAY = 1e-2`, `PATIENCE = 12`, plus MixUp/dropout probabilities and the 11 class names.
+- **`data_setup.py`** Reads the three CSVs, splits rows into `clinical: close-up` vs `dermoscopic`, prefixes the MONET columns per modality, resolves the on‑disk image path for each lesion, drops lesions missing either image, and performs a **stratified** 80/10/10 split on the dominant class.
+- **`dataset.py`** `MILK10kDataset` loads both images, applies **Albumentations** augmentation (flips, `RandomRotate90`, affine ±45°/scale/translate, color jitter, coarse dropout, ImageNet normalization), encodes `sex`/`age`, assembles the 16‑D tabular vector, applies **concept dropout** and **label smoothing** in training. `get_balanced_loader` builds a `WeightedRandomSampler` using **square‑root inverse class frequencies** to counter imbalance.
+- **`model.py`** `DualTransformer`: **ConvNeXt‑Small** encodes the clinical image, **SwinV2‑Small (window16, 256px)** encodes the dermoscopic image, a small **MLP** processes the tabular vector; features are concatenated and passed to a classifier head (→ 11 logits). Uses **gradient checkpointing**, `drop_path_rate = 0.3`, and optional **modality dropout** (randomly zeroes one image branch during training).
+- **`train.py`** Training loop with **AMP mixed precision**, **gradient accumulation**, discriminative learning rates (backbones at 0.1× the head LR), `CosineAnnealingWarmRestarts` scheduling, gradient clipping, and early stopping. Loss is a custom **`F1WeightedLoss`** = weighted BCE + soft‑F1. After each epoch it **searches per‑class decision thresholds** that maximize F1 and saves `best_model.pth`, `optimal_thresholds.json`, and `training_history.csv`.
+- **`evaluate.py` / `evaluate_val.py`** Load the best checkpoint, run **3‑way TTA** (identity + horizontal/vertical flip), average probabilities, apply the tuned thresholds with an **argmax fallback** so no lesion is left with zero positives, and export ground truth, predictions, and calibrated probabilities to `outputs/`.
+- **`ensemble_train.py`** Hooks the classifier's hidden layer to **extract features**, concatenates them with the tabular vector and base probabilities, trains a **multi‑output XGBoost** classifier, then uses **Nelder‑Mead** optimization to find the best base/XGBoost blend weights and per‑class thresholds. Saves `xgboost_model.pkl` and `ensemble_config.json`.
+- **`ensemble_evaluate.py`** Runs the full **base + XGBoost** ensemble with **4‑way TTA** (adds a 90° rotation) and exports ensemble predictions/probabilities.
+- **`testdata_to_leaderboard.py`** Prepares the **official challenge test set**, runs the model, and writes a `submission.csv` with per‑class probabilities for leaderboard upload.
+- **Notebooks** Post‑hoc analysis: per‑class AUC / AP / accuracy / sensitivity / specificity / Dice / PPV / NPV, **confusion matrices**, **ROC** and **Precision‑Recall** curves, training curves, and base‑vs‑ensemble comparison plots.
 ---
  
 ## Model Architecture
