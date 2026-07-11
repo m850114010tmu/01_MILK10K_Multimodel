@@ -1,6 +1,6 @@
 # MILK10K Challenge for Skin Lesion Multi‑Classification (ISIC)
  
-A deep‑learning pipeline for **multi‑label classification of skin lesions** into 11 diagnostic categories, built for the **MILK10K / ISIC Challenge**. The core model is a **Dual‑Transformer** that fuses a *clinical close‑up* image, a *dermoscopic* image, and *tabular metadata* (patient info + MONET concept scores), followed by an optional **XGBoost stacking ensemble** and **test‑time augmentation (TTA)**.
+A deep‑learning pipeline for **multi‑label classification of skin lesions** into 11 diagnostic categories, built for the MILK10K / ISIC Challenge. The core model is a Dual‑Transformer that fuses a *clinical close‑up* image, a *dermoscopic* image, and *tabular metadata* (patient info + MONET concept scores), followed by an optional XGBoost stacking ensemble and test‑time augmentation (TTA).
  
 ---
  
@@ -25,15 +25,15 @@ A deep‑learning pipeline for **multi‑label classification of skin lesions** 
  
 Skin cancer diagnosis benefits from combining **two complementary views** of a lesion:
  
-- **Clinical close‑up image** — how the lesion looks to the naked eye.
-- **Dermoscopic image** — a magnified, polarized view of sub‑surface structures.
-This project trains a single network that reads **both images at once**, plus structured **tabular features** (age, sex, and MONET dermatological concept probabilities), and predicts a probability for each of the 11 lesion classes. Because a lesion can be scored against multiple categories, this is treated as a **multi‑label** problem and optimized directly for **Macro F1 (Dice coefficient)** — the challenge's official metric.
+- **Clinical close‑up image** is how the lesion looks to the naked eye.
+- **Dermoscopic image** about a magnified, polarized view of sub‑surface structures.
+This project trains a single network that reads both images at once, plus structured tabular features (age, sex, and MONET dermatological concept probabilities), and predicts a probability for each of the 11 lesion classes. Because a lesion can be scored against multiple categories, this is treated as a **multi‑label** problem and optimized directly for **Macro F1 (Dice coefficient)** the challenge's official metric.
  
 ---
  
 ## The Task
  
-For each lesion identifier, produce **11 independent probability estimates**, one per diagnostic category:
+For each lesion identifier, produce 11 independent probability estimates, one per diagnostic category:
  
 | Code | Diagnostic category |
 |------|---------------------|
