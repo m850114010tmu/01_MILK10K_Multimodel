@@ -287,7 +287,7 @@ On the official MILK10K held‑out test set the Dual‑Transformer reached a **D
 - Best average recall and accuracy came from the **Dual‑Transformer** design (both image modalities + metadata).
 - The **F1‑weighted loss + threshold tuning + balanced sampling** stack meaningfully lifts minority‑class recall versus a plain cross‑entropy baseline (Model 1: ResNet50 + CE) and focal‑loss variants (Model 1+ / Model 2: EfficientNet‑B2).
 **Limitations**
-- **Severe class imbalance** — some classes have fewer than ~20 samples; `MAL_OTH` is effectively unlearnable at this sample size (Dice = 0).
+- **Severe class imbalance** some classes have fewer than ~20 samples; `MAL_OTH` is effectively unlearnable at this sample size (Dice = 0).
 - **Compute bound** ~28 h training on a single GPU capped the image resolution and ensemble size.
 - **No external data** competitive leaderboard scores generally require extra datasets and heavier resources.
 ---
